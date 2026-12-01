@@ -58,7 +58,7 @@ jobs:
           persist-credentials: false
 
       - name: Install tools
-        uses: https://github.com/jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        uses: https://github.com/jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
 
       - name: Check Go formatting
         run: mise run fmt-check
@@ -89,7 +89,7 @@ jobs:
           persist-credentials: false
 
       - name: Install tools
-        uses: https://github.com/jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        uses: https://github.com/jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
 
       - name: Read Go version
         id: go
@@ -106,7 +106,7 @@ jobs:
           persist-credentials: false
 
       - name: Install tools
-        uses: https://github.com/jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        uses: https://github.com/jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
 
       - name: Set up Docker Buildx
         uses: https://github.com/docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
