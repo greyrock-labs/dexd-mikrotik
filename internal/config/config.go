@@ -1,6 +1,7 @@
 package config
 
 import (
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/url"
@@ -21,18 +22,21 @@ const (
 )
 
 type Config struct {
-	// MikroTik RouterOS
-	MikrotikBaseURL       string `env:"MIKROTIK_BASEURL,required"`
-	MikrotikUsername      string `env:"MIKROTIK_USERNAME,required"`
-	MikrotikPassword      string `env:"MIKROTIK_PASSWORD,required"`
-	MikrotikSkipTLSVerify bool   `env:"MIKROTIK_SKIP_TLS_VERIFY" envDefault:"false"`
+	// Technitium DNS Server. Set TechnitiumToken, or TechnitiumUsername and
+	// TechnitiumPassword.
+	TechnitiumBaseURL       string `env:"TECHNITIUM_BASEURL,required"`
+	TechnitiumZone          string `env:"TECHNITIUM_ZONE,required"`
+	TechnitiumToken         string `env:"TECHNITIUM_TOKEN"`
+	TechnitiumUsername      string `env:"TECHNITIUM_USERNAME"`
+	TechnitiumPassword      string `env:"TECHNITIUM_PASSWORD"`
+	TechnitiumSkipTLSVerify bool   `env:"TECHNITIUM_SKIP_TLS_VERIFY" envDefault:"false"`
 
 	// Docker
 	DockerHost string `env:"DOCKER_HOST" envDefault:"unix:///var/run/docker.sock"`
 
 	// DNS
 	DefaultTarget     string        `env:"DEFAULT_TARGET,required"`
-	OwnerID           string        `env:"TXT_OWNER" envDefault:"dexd-mikrotik"`
+	OwnerID           string        `env:"TXT_OWNER" envDefault:"dexd-technitium"`
 	TxtPrefix         string        `env:"TXT_PREFIX" envDefault:""`
 	Policy            Policy        `env:"POLICY" envDefault:"sync"`
 	DefaultTTL        DefaultTTL    `env:"DEFAULT_TTL" envDefault:"auto"`
@@ -54,8 +58,20 @@ func Load() (*Config, error) {
 		return nil, err
 	}
 
-	if u, err := url.Parse(cfg.MikrotikBaseURL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-		return nil, fmt.Errorf("invalid MIKROTIK_BASEURL %q: must be an http:// or https:// URL with a host", cfg.MikrotikBaseURL)
+	if u, err := url.Parse(cfg.TechnitiumBaseURL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return nil, fmt.Errorf("invalid TECHNITIUM_BASEURL %q: must be an http:// or https:// URL with a host", cfg.TechnitiumBaseURL)
+	}
+
+	cfg.TechnitiumZone = strings.TrimSuffix(strings.ToLower(strings.TrimSpace(cfg.TechnitiumZone)), ".")
+	if cfg.TechnitiumZone == "" {
+		return nil, errors.New("TECHNITIUM_ZONE must not be empty")
+	}
+
+	hasToken := cfg.TechnitiumToken != ""
+	hasUser := cfg.TechnitiumUsername != ""
+	hasPass := cfg.TechnitiumPassword != ""
+	if hasToken == (hasUser || hasPass) || hasUser != hasPass {
+		return nil, errors.New("set either TECHNITIUM_TOKEN, or both TECHNITIUM_USERNAME and TECHNITIUM_PASSWORD")
 	}
 
 	if err := cfg.Policy.Validate(); err != nil {
@@ -87,10 +103,10 @@ func Load() (*Config, error) {
 	return &cfg, nil
 }
 
-// CleartextBaseURL reports whether MIKROTIK_BASEURL uses plain http, which
-// sends the RouterOS credentials unencrypted.
+// CleartextBaseURL reports whether TECHNITIUM_BASEURL uses plain http, which
+// sends the Technitium credentials unencrypted.
 func (c *Config) CleartextBaseURL() bool {
-	u, err := url.Parse(c.MikrotikBaseURL)
+	u, err := url.Parse(c.TechnitiumBaseURL)
 	return err == nil && u.Scheme == "http"
 }
 

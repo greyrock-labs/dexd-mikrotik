@@ -9,11 +9,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/greyrock-labs/dexd-mikrotik/internal/config"
-	"github.com/greyrock-labs/dexd-mikrotik/internal/controller"
-	appmetrics "github.com/greyrock-labs/dexd-mikrotik/internal/metrics"
-	"github.com/greyrock-labs/dexd-mikrotik/internal/provider/mikrotik"
-	"github.com/greyrock-labs/dexd-mikrotik/internal/source"
+	"github.com/greyrock-labs/dexd-technitium/internal/config"
+	"github.com/greyrock-labs/dexd-technitium/internal/controller"
+	appmetrics "github.com/greyrock-labs/dexd-technitium/internal/metrics"
+	"github.com/greyrock-labs/dexd-technitium/internal/provider/technitium"
+	"github.com/greyrock-labs/dexd-technitium/internal/source"
 )
 
 // Build-time metadata populated by -ldflags "-X main.Version=… -X main.Gitsha=…".
@@ -54,14 +54,15 @@ func main() {
 
 	setupLogging(cfg)
 
-	slog.Info("dexd-mikrotik starting",
+	slog.Info("dexd-technitium starting",
 		"version", Version,
 		"gitsha", Gitsha,
 		"owner_id", cfg.OwnerID,
 		"txt_prefix", cfg.TxtPrefix,
-		"mikrotik_baseurl", cfg.MikrotikBaseURL,
-		"mikrotik_username", cfg.MikrotikUsername,
-		"mikrotik_skip_tls_verify", cfg.MikrotikSkipTLSVerify,
+		"technitium_baseurl", cfg.TechnitiumBaseURL,
+		"technitium_zone", cfg.TechnitiumZone,
+		"technitium_auth", authMode(cfg),
+		"technitium_skip_tls_verify", cfg.TechnitiumSkipTLSVerify,
 		"default_target", cfg.DefaultTarget,
 		"default_ttl", cfg.DefaultTTL.String(),
 		"policy", cfg.Policy,
@@ -71,7 +72,7 @@ func main() {
 		"dry_run", cfg.DryRun,
 	)
 	if cfg.CleartextBaseURL() {
-		slog.Warn("MIKROTIK_BASEURL uses http://; RouterOS credentials are sent in cleartext, use https:// (www-ssl)")
+		slog.Warn("TECHNITIUM_BASEURL uses http://; Technitium credentials are sent in cleartext, use https://")
 	}
 	appmetrics.SetBuildInfo(Version, Gitsha, cfg.Policy)
 
@@ -82,25 +83,28 @@ func main() {
 	}
 	defer dockerSrc.Close()
 
-	rosClient := mikrotik.NewClient(mikrotik.Options{
-		BaseURL:       cfg.MikrotikBaseURL,
-		Username:      cfg.MikrotikUsername,
-		Password:      cfg.MikrotikPassword,
-		SkipTLSVerify: cfg.MikrotikSkipTLSVerify,
+	dnsClient := technitium.NewClient(technitium.Options{
+		BaseURL:       cfg.TechnitiumBaseURL,
+		Zone:          cfg.TechnitiumZone,
+		Token:         cfg.TechnitiumToken,
+		Username:      cfg.TechnitiumUsername,
+		Password:      cfg.TechnitiumPassword,
+		TXTPrefix:     cfg.TxtPrefix,
+		SkipTLSVerify: cfg.TechnitiumSkipTLSVerify,
 		DryRun:        cfg.DryRun,
 		DefaultTTL:    int(cfg.DefaultTTL),
 	})
 
 	probeCtx, probeCancel := context.WithTimeout(context.Background(), 15*time.Second)
-	res, err := rosClient.SystemResource(probeCtx)
+	info, err := dnsClient.Probe(probeCtx)
 	probeCancel()
 	if err != nil {
-		slog.Error("cannot reach RouterOS", "url", cfg.MikrotikBaseURL, "err", err)
+		slog.Error("cannot reach Technitium", "url", cfg.TechnitiumBaseURL, "zone", cfg.TechnitiumZone, "err", err)
 		os.Exit(1)
 	}
-	slog.Info("connected to RouterOS", "routeros_version", res.Version, "board", res.BoardName)
+	slog.Info("connected to Technitium", "technitium_version", info.Version, "zone", cfg.TechnitiumZone)
 
-	ctrl := controller.New(dockerAdapter{dockerSrc}, rosClient, cfg.OwnerID, cfg.TxtPrefix, cfg.Policy, cfg.ReconcileInterval)
+	ctrl := controller.New(dockerAdapter{dockerSrc}, dnsClient, cfg.OwnerID, cfg.TxtPrefix, cfg.Policy, cfg.ReconcileInterval)
 
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
@@ -151,4 +155,12 @@ func startMetricsServer(addr string) *http.Server {
 		}
 	}()
 	return server
+}
+
+// authMode names the configured Technitium auth method, never the secret.
+func authMode(cfg *config.Config) string {
+	if cfg.TechnitiumToken != "" {
+		return "token"
+	}
+	return "password"
 }

@@ -125,7 +125,7 @@ jobs:
           # GHCR links the package to its repository from the image index annotations.
           DOCKER_METADATA_ANNOTATIONS_LEVELS: manifest,index
         with:
-          images: ghcr.io/greyrock-labs/dexd-mikrotik
+          images: ghcr.io/greyrock-labs/dexd-technitium
           # Exactly X.Y.Z and latest. No other tag ever moves.
           tags: |
             type=semver,pattern={{version}},value=${{ needs.check.outputs.version }}
@@ -133,12 +133,12 @@ jobs:
           flavor: |
             latest=false
           labels: |
-            org.opencontainers.image.source=https://github.com/greyrock-labs/dexd-mikrotik
-            org.opencontainers.image.url=https://github.com/greyrock-labs/dexd-mikrotik
+            org.opencontainers.image.source=https://github.com/greyrock-labs/dexd-technitium
+            org.opencontainers.image.url=https://github.com/greyrock-labs/dexd-technitium
             org.opencontainers.image.version=${{ needs.check.outputs.version }}
           annotations: |
-            org.opencontainers.image.source=https://github.com/greyrock-labs/dexd-mikrotik
-            org.opencontainers.image.url=https://github.com/greyrock-labs/dexd-mikrotik
+            org.opencontainers.image.source=https://github.com/greyrock-labs/dexd-technitium
+            org.opencontainers.image.url=https://github.com/greyrock-labs/dexd-technitium
             org.opencontainers.image.version=${{ needs.check.outputs.version }}
 
       - name: Build and push
@@ -165,7 +165,7 @@ jobs:
           COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
           COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
           DIGEST: ${{ steps.build.outputs.digest }}
-        run: cosign sign --yes --key env://COSIGN_PRIVATE_KEY "ghcr.io/greyrock-labs/dexd-mikrotik@${DIGEST}"
+        run: cosign sign --yes --key env://COSIGN_PRIVATE_KEY "ghcr.io/greyrock-labs/dexd-technitium@${DIGEST}"
 
   publish:
     name: publish
@@ -182,7 +182,7 @@ jobs:
           FORGEJO_SERVER_URL: ${{ forgejo.server_url }}
           FORGEJO_REPOSITORY: ${{ forgejo.repository }}
           RELEASE_BOT_TOKEN: ${{ secrets.RELEASE_BOT_TOKEN }}
-          GITHUB_MIRROR: greyrock-labs/dexd-mikrotik
+          GITHUB_MIRROR: greyrock-labs/dexd-technitium
           GH_TOKEN: ${{ secrets.GHCR_TOKEN }}
           VERSION: ${{ needs.check.outputs.version }}
         run: .forgejo/scripts/publish-release.sh "$VERSION"

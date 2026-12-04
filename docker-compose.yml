@@ -1,21 +1,25 @@
 ---
-# dexd-mikrotik: manages MikroTik RouterOS static DNS records for Traefik containers.
+# dexd-technitium: manages Technitium DNS records for Traefik containers.
 # Deploy this alongside Traefik on your Docker host.
 services:
-  dexd-mikrotik:
-    image: ghcr.io/greyrock-labs/dexd-mikrotik:latest
-    container_name: dexd-mikrotik
+  dexd-technitium:
+    image: ghcr.io/greyrock-labs/dexd-technitium:latest
+    container_name: dexd-technitium
     restart: unless-stopped
     environment:
       # Required
-      MIKROTIK_BASEURL: ${MIKROTIK_BASEURL} # e.g. https://192.0.2.1 (RouterOS www-ssl)
-      MIKROTIK_USERNAME: ${MIKROTIK_USERNAME} # user with read,write,api,rest-api policies
-      MIKROTIK_PASSWORD: ${MIKROTIK_PASSWORD}
+      TECHNITIUM_BASEURL: ${TECHNITIUM_BASEURL} # e.g. https://dns.example.com (the cluster primary)
+      TECHNITIUM_ZONE: ${TECHNITIUM_ZONE} # e.g. example.com
       DEFAULT_TARGET: ${DEFAULT_TARGET} # default target; IPv4 → A record, hostname → CNAME
 
+      # Auth: an API token, or a username and password
+      TECHNITIUM_TOKEN: ${TECHNITIUM_TOKEN:-}
+      TECHNITIUM_USERNAME: ${TECHNITIUM_USERNAME:-}
+      TECHNITIUM_PASSWORD: ${TECHNITIUM_PASSWORD:-}
+
       # Optional (shown with defaults)
-      MIKROTIK_SKIP_TLS_VERIFY: ${MIKROTIK_SKIP_TLS_VERIFY:-false}
-      TXT_OWNER: ${TXT_OWNER:-dexd-mikrotik}
+      TECHNITIUM_SKIP_TLS_VERIFY: ${TECHNITIUM_SKIP_TLS_VERIFY:-false}
+      TXT_OWNER: ${TXT_OWNER:-dexd-technitium}
       TXT_PREFIX: ${TXT_PREFIX:-}
       POLICY: ${POLICY:-sync}
       DEFAULT_TTL: ${DEFAULT_TTL:-auto}

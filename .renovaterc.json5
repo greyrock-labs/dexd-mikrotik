@@ -11,7 +11,7 @@
   // over its feat/feat! types for minor and major updates.
   packageRules: [
     {
-      description: "Dependency updates never release on their own and are never breaking for dexd-mikrotik users",
+      description: "Dependency updates never release on their own and are never breaking for dexd-technitium users",
       matchPackageNames: ["*"],
       semanticCommitType: "chore",
       commitMessagePrefix: "{{semanticCommitType}}({{semanticCommitScope}}):",

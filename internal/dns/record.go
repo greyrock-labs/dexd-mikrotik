@@ -3,7 +3,7 @@ package dns
 
 // Record is a single DNS record as seen by a provider.
 type Record struct {
-	ID    string // RouterOS ".id", e.g. "*1A"
+	ID    string // opaque provider handle; only the provider interprets it
 	Name  string // lower-cased FQDN
 	Type  string // "A", "CNAME" or "TXT"
 	Value string // address, cname target, or TXT text

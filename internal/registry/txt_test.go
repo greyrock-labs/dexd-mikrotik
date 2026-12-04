@@ -82,14 +82,14 @@ func TestParseTXTKey(t *testing.T) {
 
 func TestEncodeTXT_Unquoted(t *testing.T) {
 	got := EncodeTXT("o", "docker/c")
-	want := "heritage=dexd-mikrotik,dexd-mikrotik/owner=o,dexd-mikrotik/resource=docker/c"
+	want := "heritage=dexd-technitium,dexd-technitium/owner=o,dexd-technitium/resource=docker/c"
 	if got != want {
 		t.Errorf("EncodeTXT = %q, want %q", got, want)
 	}
 }
 
 func TestDecodeTXT_AcceptsQuotedAndUnquoted(t *testing.T) {
-	unquoted := "heritage=dexd-mikrotik,dexd-mikrotik/owner=o,dexd-mikrotik/resource=docker/c"
+	unquoted := "heritage=dexd-technitium,dexd-technitium/owner=o,dexd-technitium/resource=docker/c"
 	want := OwnershipRecord{OwnerID: "o", Resource: "docker/c"}
 	for _, v := range []string{unquoted, `"` + unquoted + `"`} {
 		got, ok := DecodeTXT(v)
@@ -107,6 +107,7 @@ func TestDecodeTXT_RejectsForeignHeritage(t *testing.T) {
 	cases := []string{
 		"heritage=external-dns,external-dns/owner=default,external-dns/resource=ingress/x/y",
 		"heritage=dexd,dexd/owner=o,dexd/resource=docker/c",
+		"heritage=dexd-mikrotik,dexd-mikrotik/owner=o,dexd-mikrotik/resource=docker/c",
 	}
 	for _, c := range cases {
 		if _, ok := DecodeTXT(c); ok {
@@ -133,7 +134,7 @@ func TestDecodeTXT_RoundTrip(t *testing.T) {
 
 func TestDecodeTXT_StripsQuotes(t *testing.T) {
 	// Even if the value comes back with quotes, it must still parse.
-	unquoted := "heritage=dexd-mikrotik,dexd-mikrotik/owner=us,dexd-mikrotik/resource=docker/x"
+	unquoted := "heritage=dexd-technitium,dexd-technitium/owner=us,dexd-technitium/resource=docker/x"
 	if _, ok := DecodeTXT(unquoted); !ok {
 		t.Errorf("DecodeTXT failed on unquoted value")
 	}
@@ -154,7 +155,7 @@ func TestDecodeTXT_RejectsInvalidHeritage(t *testing.T) {
 		"random text",
 		"v=spf1 include:_spf.google.com ~all",
 		`"some other quoted thing"`,
-		"heritage=another-agent,dexd-mikrotik/owner=us",
+		"heritage=another-agent,dexd-technitium/owner=us",
 	}
 	for _, c := range cases {
 		if _, ok := DecodeTXT(c); ok {
@@ -165,7 +166,7 @@ func TestDecodeTXT_RejectsInvalidHeritage(t *testing.T) {
 
 func TestDecodeTXT_RequiresOwner(t *testing.T) {
 	// Heritage present but no owner field — should reject.
-	if _, ok := DecodeTXT("heritage=dexd-mikrotik,dexd-mikrotik/resource=foo"); ok {
+	if _, ok := DecodeTXT("heritage=dexd-technitium,dexd-technitium/resource=foo"); ok {
 		t.Error("DecodeTXT must reject values without an owner field")
 	}
 }
@@ -191,7 +192,7 @@ func TestForeignHeritage(t *testing.T) {
 	}{
 		{"heritage=external-dns,external-dns/owner=default,external-dns/resource=ingress/x/y", "external-dns", true},
 		{`"heritage=external-dns,external-dns/owner=default"`, "external-dns", true},
-		{EncodeTXT("other", "docker/c"), "dexd-mikrotik", true},
+		{EncodeTXT("other", "docker/c"), "dexd-technitium", true},
 		{EncodeTXT("us", "docker/c"), "", false},
 		{`"` + EncodeTXT("us", "docker/c") + `"`, "", false},
 		{"v=spf1 include:_spf.example.com ~all", "", false},

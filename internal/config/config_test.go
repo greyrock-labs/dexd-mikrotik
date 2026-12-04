@@ -69,8 +69,8 @@ func TestLoadDefaultsPolicyAndInterval(t *testing.T) {
 	if got.MetricsAddr != ":8080" {
 		t.Fatalf("MetricsAddr = %q, want :8080", got.MetricsAddr)
 	}
-	if got.OwnerID != "dexd-mikrotik" {
-		t.Fatalf("OwnerID = %q, want dexd-mikrotik", got.OwnerID)
+	if got.OwnerID != "dexd-technitium" {
+		t.Fatalf("OwnerID = %q, want dexd-technitium", got.OwnerID)
 	}
 }
 
@@ -152,14 +152,16 @@ func TestLoadRejectsNonPositiveReconcileInterval(t *testing.T) {
 
 func setRequiredEnv(t *testing.T) {
 	t.Helper()
-	t.Setenv("MIKROTIK_BASEURL", "https://192.0.2.1")
-	t.Setenv("MIKROTIK_USERNAME", "dexd")
-	t.Setenv("MIKROTIK_PASSWORD", "secret")
+	t.Setenv("TECHNITIUM_BASEURL", "https://dns.example.com")
+	t.Setenv("TECHNITIUM_ZONE", "example.com")
+	t.Setenv("TECHNITIUM_TOKEN", "token")
+	t.Setenv("TECHNITIUM_USERNAME", "")
+	t.Setenv("TECHNITIUM_PASSWORD", "")
 	t.Setenv("DEFAULT_TARGET", "10.0.0.1")
 }
 
-func TestLoad_MikrotikRequired(t *testing.T) {
-	for _, name := range []string{"MIKROTIK_BASEURL", "MIKROTIK_USERNAME", "MIKROTIK_PASSWORD"} {
+func TestLoad_RequiresBaseURLAndZone(t *testing.T) {
+	for _, name := range []string{"TECHNITIUM_BASEURL", "TECHNITIUM_ZONE"} {
 		t.Run(name, func(t *testing.T) {
 			setRequiredEnv(t)
 			if err := os.Unsetenv(name); err != nil {
@@ -177,21 +179,63 @@ func TestLoad_MikrotikRequired(t *testing.T) {
 	}
 }
 
-func TestLoad_MikrotikDefaults(t *testing.T) {
+func TestLoad_AuthExactlyOne(t *testing.T) {
+	cases := []struct {
+		name                  string
+		token, user, password string
+		wantErr               bool
+	}{
+		{"token only", "tok", "", "", false},
+		{"username and password", "", "dexd", "secret", false},
+		{"neither", "", "", "", true},
+		{"token and username", "tok", "dexd", "secret", true},
+		{"username without password", "", "dexd", "", true},
+		{"password without username", "", "", "secret", true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			setRequiredEnv(t)
+			t.Setenv("TECHNITIUM_TOKEN", tc.token)
+			t.Setenv("TECHNITIUM_USERNAME", tc.user)
+			t.Setenv("TECHNITIUM_PASSWORD", tc.password)
+			_, err := Load()
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("Load() error = %v, wantErr %v", err, tc.wantErr)
+			}
+			if err != nil && !strings.Contains(err.Error(), "TECHNITIUM_TOKEN") {
+				t.Fatalf("Load() error = %q, want it to name TECHNITIUM_TOKEN", err)
+			}
+		})
+	}
+}
+
+func TestLoad_ZoneNormalised(t *testing.T) {
+	setRequiredEnv(t)
+	t.Setenv("TECHNITIUM_ZONE", " Example.COM. ")
+	got, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.TechnitiumZone != "example.com" {
+		t.Fatalf("TechnitiumZone = %q, want example.com", got.TechnitiumZone)
+	}
+}
+
+func TestLoad_TechnitiumDefaults(t *testing.T) {
 	setRequiredEnv(t)
 
 	got, err := Load()
 	if err != nil {
 		t.Fatalf("Load() error = %v", err)
 	}
-	if got.MikrotikSkipTLSVerify {
-		t.Fatal("MikrotikSkipTLSVerify = true, want false")
+	if got.TechnitiumSkipTLSVerify {
+		t.Fatal("TechnitiumSkipTLSVerify = true, want false")
 	}
-	if got.OwnerID != "dexd-mikrotik" {
-		t.Fatalf("OwnerID = %q, want dexd-mikrotik", got.OwnerID)
+	if got.OwnerID != "dexd-technitium" {
+		t.Fatalf("OwnerID = %q, want dexd-technitium", got.OwnerID)
 	}
-	if got.MikrotikBaseURL != "https://192.0.2.1" || got.MikrotikUsername != "dexd" || got.MikrotikPassword != "secret" {
-		t.Fatalf("unexpected Mikrotik settings: %+v", got)
+	if got.TechnitiumBaseURL != "https://dns.example.com" || got.TechnitiumToken != "token" {
+		t.Fatalf("unexpected Technitium settings: %+v", got)
 	}
 }
 
@@ -199,19 +243,19 @@ func TestLoad_BaseURLMustBeHTTPS_or_HTTP(t *testing.T) {
 	for _, bad := range []string{"192.0.2.1", "ftp://192.0.2.1", "https://"} {
 		t.Run(bad, func(t *testing.T) {
 			setRequiredEnv(t)
-			t.Setenv("MIKROTIK_BASEURL", bad)
+			t.Setenv("TECHNITIUM_BASEURL", bad)
 
 			_, err := Load()
 			if err == nil {
 				t.Fatal("Load() error = nil, want error")
 			}
-			if !strings.Contains(err.Error(), "MIKROTIK_BASEURL") {
-				t.Fatalf("Load() error = %q, want it to name MIKROTIK_BASEURL", err)
+			if !strings.Contains(err.Error(), "TECHNITIUM_BASEURL") {
+				t.Fatalf("Load() error = %q, want it to name TECHNITIUM_BASEURL", err)
 			}
 		})
 	}
 	setRequiredEnv(t)
-	t.Setenv("MIKROTIK_BASEURL", "http://192.0.2.1:8080")
+	t.Setenv("TECHNITIUM_BASEURL", "http://192.0.2.1:8080")
 	if _, err := Load(); err != nil {
 		t.Fatalf("http base URL rejected: %v", err)
 	}
@@ -222,13 +266,13 @@ func TestCleartextBaseURL(t *testing.T) {
 		url  string
 		want bool
 	}{
-		{"https://192.0.2.1", false},
+		{"https://dns.example.com", false},
 		{"http://192.0.2.1", true},
 		{"HTTP://192.0.2.1", true},
 	} {
 		t.Run(tc.url, func(t *testing.T) {
 			setRequiredEnv(t)
-			t.Setenv("MIKROTIK_BASEURL", tc.url)
+			t.Setenv("TECHNITIUM_BASEURL", tc.url)
 
 			got, err := Load()
 			if err != nil {

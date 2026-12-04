@@ -5,12 +5,12 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/greyrock-labs/dexd-mikrotik/internal/config"
+	"github.com/greyrock-labs/dexd-technitium/internal/config"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
-const namespace = "dexd_mikrotik"
+const namespace = "dexd_technitium"
 
 var (
 	reconcileTotal = prometheus.NewCounterVec(
@@ -105,7 +105,7 @@ var (
 		prometheus.CounterOpts{
 			Namespace: namespace,
 			Name:      "provider_requests_total",
-			Help:      "Total number of provider HTTP requests by method, result, and status code.",
+			Help:      "Total number of Technitium API requests by operation (in the method label), result, and HTTP status code.",
 		},
 		[]string{"method", "result", "status_code"},
 	)
@@ -114,7 +114,7 @@ var (
 		prometheus.HistogramOpts{
 			Namespace: namespace,
 			Name:      "provider_request_duration_seconds",
-			Help:      "Duration of provider HTTP requests by method.",
+			Help:      "Duration of Technitium API requests by operation (in the method label).",
 			Buckets:   []float64{0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 15},
 		},
 		[]string{"method"},
@@ -163,7 +163,7 @@ func Handler() http.Handler {
 }
 
 func SetBuildInfo(version, gitsha string, policy config.Policy) {
-	buildInfo.WithLabelValues(version, gitsha, string(policy), "mikrotik").Set(1)
+	buildInfo.WithLabelValues(version, gitsha, string(policy), "technitium").Set(1)
 }
 
 func ObserveReconcile(duration time.Duration, success bool) {
@@ -216,7 +216,9 @@ func IncProviderError(errType string) {
 	providerErrorsTotal.WithLabelValues(errType).Inc()
 }
 
-func ObserveProviderRequest(method string, statusCode int, duration time.Duration, errType string) {
+// ObserveProviderRequest records one API call. operation is the Technitium
+// operation (login, list, add, update, delete); it fills the method label.
+func ObserveProviderRequest(operation string, statusCode int, duration time.Duration, errType string) {
 	result := "success"
 	status := strconv.Itoa(statusCode)
 	if errType != "" {
@@ -227,6 +229,6 @@ func ObserveProviderRequest(method string, statusCode int, duration time.Duratio
 		providerErrorsTotal.WithLabelValues(errType).Inc()
 	}
 
-	providerRequestsTotal.WithLabelValues(method, result, status).Inc()
-	providerRequestDuration.WithLabelValues(method).Observe(duration.Seconds())
+	providerRequestsTotal.WithLabelValues(operation, result, status).Inc()
+	providerRequestDuration.WithLabelValues(operation).Observe(duration.Seconds())
 }

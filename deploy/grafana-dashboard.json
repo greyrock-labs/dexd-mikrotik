@@ -15,7 +15,7 @@
       }
     ]
   },
-  "description": "Operational health and DNS reconciliation metrics for dexd-mikrotik.",
+  "description": "Operational health and DNS reconciliation metrics for dexd-technitium.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,
@@ -90,7 +90,7 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "time() - max(dexd_mikrotik_reconcile_last_success_timestamp_seconds{job=~\"$job\",instance=~\"$instance\"})",
+          "expr": "time() - max(dexd_technitium_reconcile_last_success_timestamp_seconds{job=~\"$job\",instance=~\"$instance\"})",
           "legendFormat": "age",
           "refId": "A"
         }
@@ -103,7 +103,7 @@
         "type": "prometheus",
         "uid": "$datasource"
       },
-      "description": "Desired A/CNAME records and their companion TXT ownership records managed by dexd-mikrotik.",
+      "description": "Desired A/CNAME records and their companion TXT ownership records managed by dexd-technitium.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -136,12 +136,12 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum(dexd_mikrotik_plan_desired_records{job=~\"$job\",instance=~\"$instance\"})",
+          "expr": "sum(dexd_technitium_plan_desired_records{job=~\"$job\",instance=~\"$instance\"})",
           "legendFormat": "records",
           "refId": "A"
         }
       ],
-      "title": "Managed RouterOS Records",
+      "title": "Managed DNS Records",
       "type": "stat"
     },
     {
@@ -194,7 +194,7 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum(dexd_mikrotik_plan_changes{job=~\"$job\",instance=~\"$instance\"})",
+          "expr": "sum(dexd_technitium_plan_changes{job=~\"$job\",instance=~\"$instance\"})",
           "legendFormat": "changes",
           "refId": "A"
         }
@@ -252,7 +252,7 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum(dexd_mikrotik_plan_changes{job=~\"$job\",instance=~\"$instance\",operation=\"conflict\"})",
+          "expr": "sum(dexd_technitium_plan_changes{job=~\"$job\",instance=~\"$instance\",operation=\"conflict\"})",
           "legendFormat": "conflicts",
           "refId": "A"
         }
@@ -317,7 +317,7 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum(rate(dexd_mikrotik_reconcile_total{job=~\"$job\",instance=~\"$instance\"}[5m])) by (result)",
+          "expr": "sum(rate(dexd_technitium_reconcile_total{job=~\"$job\",instance=~\"$instance\"}[5m])) by (result)",
           "legendFormat": "{{result}}",
           "refId": "A"
         }
@@ -368,13 +368,13 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "histogram_quantile(0.50, sum(rate(dexd_mikrotik_reconcile_duration_seconds_bucket{job=~\"$job\",instance=~\"$instance\"}[5m])) by (le))",
+          "expr": "histogram_quantile(0.50, sum(rate(dexd_technitium_reconcile_duration_seconds_bucket{job=~\"$job\",instance=~\"$instance\"}[5m])) by (le))",
           "legendFormat": "p50",
           "refId": "A"
         },
         {
           "editorMode": "code",
-          "expr": "histogram_quantile(0.95, sum(rate(dexd_mikrotik_reconcile_duration_seconds_bucket{job=~\"$job\",instance=~\"$instance\"}[5m])) by (le))",
+          "expr": "histogram_quantile(0.95, sum(rate(dexd_technitium_reconcile_duration_seconds_bucket{job=~\"$job\",instance=~\"$instance\"}[5m])) by (le))",
           "legendFormat": "p95",
           "refId": "B"
         }
@@ -425,7 +425,7 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum(dexd_mikrotik_plan_changes{job=~\"$job\",instance=~\"$instance\"}) by (operation)",
+          "expr": "sum(dexd_technitium_plan_changes{job=~\"$job\",instance=~\"$instance\"}) by (operation)",
           "legendFormat": "{{operation}}",
           "refId": "A"
         }
@@ -438,7 +438,7 @@
         "type": "prometheus",
         "uid": "$datasource"
       },
-      "description": "Unique desired A/CNAME records and their companion TXT ownership records managed by dexd-mikrotik, grouped by record type.",
+      "description": "Unique desired A/CNAME records and their companion TXT ownership records managed by dexd-technitium, grouped by record type.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -469,7 +469,7 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum(dexd_mikrotik_plan_desired_records{job=~\"$job\",instance=~\"$instance\"}) by (record_type)",
+          "expr": "sum(dexd_technitium_plan_desired_records{job=~\"$job\",instance=~\"$instance\"}) by (record_type)",
           "instant": true,
           "legendFormat": "{{record_type}}",
           "refId": "A"
@@ -534,7 +534,7 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum(rate(dexd_mikrotik_changes_total{job=~\"$job\",instance=~\"$instance\"}[5m])) by (operation, record_type, result)",
+          "expr": "sum(rate(dexd_technitium_changes_total{job=~\"$job\",instance=~\"$instance\"}[5m])) by (operation, record_type, result)",
           "legendFormat": "{{operation}} {{record_type}} {{result}}",
           "refId": "A"
         }
@@ -585,7 +585,7 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum(rate(dexd_mikrotik_docker_events_total{job=~\"$job\",instance=~\"$instance\"}[5m])) by (action)",
+          "expr": "sum(rate(dexd_technitium_docker_events_total{job=~\"$job\",instance=~\"$instance\"}[5m])) by (action)",
           "legendFormat": "{{action}}",
           "refId": "A"
         }
@@ -603,7 +603,7 @@
       },
       "id": 13,
       "panels": [],
-      "title": "RouterOS Provider",
+      "title": "Technitium API",
       "type": "row"
     },
     {
@@ -649,12 +649,12 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum(rate(dexd_mikrotik_provider_requests_total{job=~\"$job\",instance=~\"$instance\"}[5m])) by (method, result, status_code)",
+          "expr": "sum(rate(dexd_technitium_provider_requests_total{job=~\"$job\",instance=~\"$instance\"}[5m])) by (method, result, status_code)",
           "legendFormat": "{{method}} {{result}} {{status_code}}",
           "refId": "A"
         }
       ],
-      "title": "Provider Request Rate",
+      "title": "Technitium API Request Rate",
       "type": "timeseries"
     },
     {
@@ -700,12 +700,12 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "histogram_quantile(0.95, sum(rate(dexd_mikrotik_provider_request_duration_seconds_bucket{job=~\"$job\",instance=~\"$instance\"}[5m])) by (le, method))",
+          "expr": "histogram_quantile(0.95, sum(rate(dexd_technitium_provider_request_duration_seconds_bucket{job=~\"$job\",instance=~\"$instance\"}[5m])) by (le, method))",
           "legendFormat": "{{method}} p95",
           "refId": "A"
         }
       ],
-      "title": "Provider Request Latency",
+      "title": "Technitium API Latency",
       "type": "timeseries"
     },
     {
@@ -764,25 +764,25 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum(rate(dexd_mikrotik_reconcile_errors_total{job=~\"$job\",instance=~\"$instance\"}[5m])) by (stage)",
+          "expr": "sum(rate(dexd_technitium_reconcile_errors_total{job=~\"$job\",instance=~\"$instance\"}[5m])) by (stage)",
           "legendFormat": "reconcile {{stage}}",
           "refId": "A"
         },
         {
           "editorMode": "code",
-          "expr": "sum(rate(dexd_mikrotik_source_errors_total{job=~\"$job\",instance=~\"$instance\"}[5m])) by (operation)",
+          "expr": "sum(rate(dexd_technitium_source_errors_total{job=~\"$job\",instance=~\"$instance\"}[5m])) by (operation)",
           "legendFormat": "source {{operation}}",
           "refId": "B"
         },
         {
           "editorMode": "code",
-          "expr": "sum(rate(dexd_mikrotik_provider_errors_total{job=~\"$job\",instance=~\"$instance\"}[5m])) by (type)",
+          "expr": "sum(rate(dexd_technitium_provider_errors_total{job=~\"$job\",instance=~\"$instance\"}[5m])) by (type)",
           "legendFormat": "provider {{type}}",
           "refId": "C"
         },
         {
           "editorMode": "code",
-          "expr": "sum(rate(dexd_mikrotik_changes_total{job=~\"$job\",instance=~\"$instance\",result=\"error\"}[5m])) by (operation, record_type)",
+          "expr": "sum(rate(dexd_technitium_changes_total{job=~\"$job\",instance=~\"$instance\",result=\"error\"}[5m])) by (operation, record_type)",
           "legendFormat": "change {{operation}} {{record_type}}",
           "refId": "D"
         }
@@ -822,7 +822,7 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "max by (version, gitsha, policy, provider) (dexd_mikrotik_build_info{job=~\"$job\",instance=~\"$instance\"})",
+          "expr": "max by (version, gitsha, policy, provider) (dexd_technitium_build_info{job=~\"$job\",instance=~\"$instance\"})",
           "format": "table",
           "instant": true,
           "refId": "A"
@@ -852,7 +852,7 @@
             "type": "prometheus",
             "uid": "$datasource"
           },
-          "description": "CPU consumed by the dexd-mikrotik process as a percentage of one logical CPU.",
+          "description": "CPU consumed by the dexd-technitium process as a percentage of one logical CPU.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1022,7 +1022,7 @@
   ],
   "refresh": "30s",
   "schemaVersion": 39,
-  "tags": ["dexd-mikrotik", "dns", "routeros"],
+  "tags": ["dexd-technitium", "dns", "technitium"],
   "templating": {
     "list": [
       {
@@ -1053,7 +1053,7 @@
           "type": "prometheus",
           "uid": "$datasource"
         },
-        "definition": "label_values(dexd_mikrotik_build_info, job)",
+        "definition": "label_values(dexd_technitium_build_info, job)",
         "hide": 0,
         "includeAll": true,
         "label": "Job",
@@ -1061,7 +1061,7 @@
         "name": "job",
         "options": [],
         "query": {
-          "query": "label_values(dexd_mikrotik_build_info, job)",
+          "query": "label_values(dexd_technitium_build_info, job)",
           "refId": "StandardVariableQuery"
         },
         "refresh": 1,
@@ -1079,7 +1079,7 @@
           "type": "prometheus",
           "uid": "$datasource"
         },
-        "definition": "label_values(dexd_mikrotik_build_info{job=~\"$job\"}, instance)",
+        "definition": "label_values(dexd_technitium_build_info{job=~\"$job\"}, instance)",
         "hide": 0,
         "includeAll": true,
         "label": "Instance",
@@ -1087,7 +1087,7 @@
         "name": "instance",
         "options": [],
         "query": {
-          "query": "label_values(dexd_mikrotik_build_info{job=~\"$job\"}, instance)",
+          "query": "label_values(dexd_technitium_build_info{job=~\"$job\"}, instance)",
           "refId": "StandardVariableQuery"
         },
         "refresh": 1,
@@ -1103,8 +1103,8 @@
   },
   "timepicker": {},
   "timezone": "",
-  "title": "dexd-mikrotik",
-  "uid": "dexd-mikrotik",
+  "title": "dexd-technitium",
+  "uid": "dexd-technitium",
   "version": 1,
   "weekStart": ""
 }

@@ -1,4 +1,4 @@
-module github.com/greyrock-labs/dexd-mikrotik
+module github.com/greyrock-labs/dexd-technitium
 
 go 1.27.4
 

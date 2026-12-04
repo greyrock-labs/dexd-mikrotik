@@ -17,11 +17,11 @@ WORKDIR /src
 
 COPY . .
 RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -ldflags="-s -w -X main.Version=${VERSION} -X main.Gitsha=${REVISION}" \
-    ./cmd/dexd-mikrotik && upx --best --lzma dexd-mikrotik
+    ./cmd/dexd-technitium && upx --best --lzma dexd-technitium
 
 FROM scratch
 COPY --from=builder /tmp/passwd /etc/passwd
 COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
-COPY --from=builder --chmod=555 /src/dexd-mikrotik /dexd-mikrotik
+COPY --from=builder --chmod=555 /src/dexd-technitium /dexd-technitium
 
-ENTRYPOINT ["/dexd-mikrotik"]
+ENTRYPOINT ["/dexd-technitium"]

@@ -4,9 +4,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/greyrock-labs/dexd-mikrotik/internal/dns"
-	"github.com/greyrock-labs/dexd-mikrotik/internal/registry"
-	"github.com/greyrock-labs/dexd-mikrotik/internal/source"
+	"github.com/greyrock-labs/dexd-technitium/internal/dns"
+	"github.com/greyrock-labs/dexd-technitium/internal/registry"
+	"github.com/greyrock-labs/dexd-technitium/internal/source"
 )
 
 const ownerID = "us"

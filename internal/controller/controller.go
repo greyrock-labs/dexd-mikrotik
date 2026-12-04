@@ -7,12 +7,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/greyrock-labs/dexd-mikrotik/internal/config"
-	"github.com/greyrock-labs/dexd-mikrotik/internal/dns"
-	appmetrics "github.com/greyrock-labs/dexd-mikrotik/internal/metrics"
-	"github.com/greyrock-labs/dexd-mikrotik/internal/plan"
-	"github.com/greyrock-labs/dexd-mikrotik/internal/registry"
-	"github.com/greyrock-labs/dexd-mikrotik/internal/source"
+	"github.com/greyrock-labs/dexd-technitium/internal/config"
+	"github.com/greyrock-labs/dexd-technitium/internal/dns"
+	appmetrics "github.com/greyrock-labs/dexd-technitium/internal/metrics"
+	"github.com/greyrock-labs/dexd-technitium/internal/plan"
+	"github.com/greyrock-labs/dexd-technitium/internal/registry"
+	"github.com/greyrock-labs/dexd-technitium/internal/source"
 )
 
 // Controller orchestrates the reconcile loop.
@@ -282,10 +282,18 @@ func (c *Controller) validateEndpoint(ep *source.Endpoint) error {
 	if !ok {
 		return nil
 	}
-	return validator.ValidateRecord(dns.Record{
+	if err := validator.ValidateRecord(dns.Record{
 		Name:  ep.DNSName,
 		Type:  ep.RecordType,
 		Value: ep.Target,
+	}); err != nil {
+		return err
+	}
+	// The ownership TXT is written first, so it must be valid too.
+	return validator.ValidateRecord(dns.Record{
+		Name:  registry.TXTKey(c.txtPrefix, ep.RecordType, ep.DNSName),
+		Type:  "TXT",
+		Value: registry.EncodeTXT(ep.OwnerID, ep.Resource),
 	})
 }
 

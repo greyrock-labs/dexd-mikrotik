@@ -12,7 +12,7 @@ node = "26.14.0"
 oxfmt = "0.75.0"
 
 [tasks.build]
-description = "Compile the dexd-mikrotik binary"
+description = "Compile the dexd-technitium binary"
 run = "go build ./..."
 
 [tasks.vet]
@@ -56,15 +56,15 @@ description = "Test the release version and changelog scripts"
 run = "bash .forgejo/scripts/test-release-scripts.sh"
 
 [tasks.dev]
-description = "Run dexd-mikrotik locally (reads .env when present)"
-run = "go run ./cmd/dexd-mikrotik"
+description = "Run dexd-technitium locally (reads .env when present)"
+run = "go run ./cmd/dexd-technitium"
 
 [tasks.docker-build]
 description = "Build the container image"
-run = "docker build --build-arg GO_VERSION=$(mise config get tools.go) --tag dexd-mikrotik ."
+run = "docker build --build-arg GO_VERSION=$(mise config get tools.go) --tag dexd-technitium ."
 
 [tasks.docker-run]
-description = "Run the published dexd-mikrotik image with Docker Compose"
+description = "Run the published dexd-technitium image with Docker Compose"
 run = "docker compose up"
 
 [hooks]

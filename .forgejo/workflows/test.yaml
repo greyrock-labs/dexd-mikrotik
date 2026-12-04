@@ -91,7 +91,7 @@ jobs:
           {
             echo "registry=$host"
             echo "username=$login"
-            echo "ref=$host/$login/dexd-mikrotik-cache:amd64"
+            echo "ref=$host/$login/dexd-technitium-cache:amd64"
           } >> "$GITHUB_OUTPUT"
 
       - name: Log in to the cache registry

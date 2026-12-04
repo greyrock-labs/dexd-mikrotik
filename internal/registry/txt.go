@@ -1,8 +1,8 @@
-// Package registry implements dexd-mikrotik TXT ownership tracking.
+// Package registry implements dexd-technitium TXT ownership tracking.
 // For every A record we manage at foo.example.com, we maintain a companion TXT
 // record at a-foo.example.com with value:
 //
-//	heritage=dexd-mikrotik,dexd-mikrotik/owner=<ownerID>,dexd-mikrotik/resource=<resource>
+//	heritage=dexd-technitium,dexd-technitium/owner=<ownerID>,dexd-technitium/resource=<resource>
 //
 // Other writers (external-dns, hand-made entries) may keep their own TXT
 // records at the same name; only values with our heritage are ours.
@@ -14,9 +14,9 @@ import (
 )
 
 const (
-	heritage      = "dexd-mikrotik"
-	ownerField    = "dexd-mikrotik/owner"
-	resourceField = "dexd-mikrotik/resource"
+	heritage      = "dexd-technitium"
+	ownerField    = "dexd-technitium/owner"
+	resourceField = "dexd-technitium/resource"
 )
 
 // OwnershipRecord holds the parsed payload of a TXT ownership record.
@@ -48,14 +48,14 @@ func ParseTXTKey(prefix, txtKey string) (recordType, hostname string, ok bool) {
 }
 
 // EncodeTXT produces the unquoted TXT record value for an ownership record.
-// RouterOS stores the text verbatim, so no quoting is added.
+// Providers store the text verbatim, so no quoting is added.
 func EncodeTXT(ownerID, resource string) string {
 	return fmt.Sprintf("heritage=%s,%s=%s,%s=%s",
 		heritage, ownerField, ownerID, resourceField, resource)
 }
 
 // DecodeTXT parses the TXT record value. Returns (record, true) if it is a
-// valid dexd-mikrotik ownership record, (zero, false) otherwise. Quoted and
+// valid dexd-technitium ownership record, (zero, false) otherwise. Quoted and
 // unquoted values are both accepted.
 func DecodeTXT(value string) (OwnershipRecord, bool) {
 	// Strip surrounding quotes that providers may add.
@@ -91,7 +91,7 @@ func IsOwnedBy(txtValue, ownerID string) bool {
 
 // ForeignHeritage reports whether txtValue is an ownership TXT written by
 // someone else: it carries a heritage= marker but is not ours (another
-// heritage such as external-dns, or dexd-mikrotik with a different owner).
+// heritage such as external-dns, or dexd-technitium with a different owner).
 // It returns the heritage found. Values without heritage= are not ownership
 // records and report false.
 func ForeignHeritage(txtValue, ownerID string) (string, bool) {

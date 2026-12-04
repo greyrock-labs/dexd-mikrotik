@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/greyrock-labs/dexd-mikrotik/internal/config"
-	"github.com/greyrock-labs/dexd-mikrotik/internal/dns"
-	"github.com/greyrock-labs/dexd-mikrotik/internal/registry"
-	"github.com/greyrock-labs/dexd-mikrotik/internal/source"
+	"github.com/greyrock-labs/dexd-technitium/internal/config"
+	"github.com/greyrock-labs/dexd-technitium/internal/dns"
+	"github.com/greyrock-labs/dexd-technitium/internal/registry"
+	"github.com/greyrock-labs/dexd-technitium/internal/source"
 	"github.com/prometheus/client_golang/prometheus"
 )
 
@@ -499,7 +499,7 @@ func TestReconcile_DoesNotClaimForeignOrphanTXT(t *testing.T) {
 		t.Fatalf("must not write at a hostname with a foreign TXT, got calls: %v", prov.calls)
 	}
 	if got := planChangesGauge(t, "conflict"); got != 1 {
-		t.Errorf("dexd_mikrotik_plan_changes{operation=\"conflict\"} = %v, want 1", got)
+		t.Errorf("dexd_technitium_plan_changes{operation=\"conflict\"} = %v, want 1", got)
 	}
 }
 
@@ -701,11 +701,11 @@ func TestReconcile_ConflictMetric(t *testing.T) {
 		t.Errorf("conflicted hostname must not be touched, got calls: %v", prov.calls)
 	}
 	if got := planChangesGauge(t, "conflict"); got != 1 {
-		t.Errorf("dexd_mikrotik_plan_changes{operation=\"conflict\"} = %v, want 1", got)
+		t.Errorf("dexd_technitium_plan_changes{operation=\"conflict\"} = %v, want 1", got)
 	}
 }
 
-// planChangesGauge reads dexd_mikrotik_plan_changes for one operation label
+// planChangesGauge reads dexd_technitium_plan_changes for one operation label
 // from the default registry, where the metrics package registers it.
 func planChangesGauge(t *testing.T, operation string) float64 {
 	t.Helper()
@@ -714,7 +714,7 @@ func planChangesGauge(t *testing.T, operation string) float64 {
 		t.Fatalf("gather metrics: %v", err)
 	}
 	for _, mf := range families {
-		if mf.GetName() != "dexd_mikrotik_plan_changes" {
+		if mf.GetName() != "dexd_technitium_plan_changes" {
 			continue
 		}
 		for _, m := range mf.GetMetric() {
@@ -725,6 +725,6 @@ func planChangesGauge(t *testing.T, operation string) float64 {
 			}
 		}
 	}
-	t.Fatalf("dexd_mikrotik_plan_changes{operation=%q} not found", operation)
+	t.Fatalf("dexd_technitium_plan_changes{operation=%q} not found", operation)
 	return 0
 }

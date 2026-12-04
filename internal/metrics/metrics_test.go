@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/greyrock-labs/dexd-mikrotik/internal/config"
+	"github.com/greyrock-labs/dexd-technitium/internal/config"
 )
 
 func TestHandlerExportsMetrics(t *testing.T) {
@@ -22,24 +22,41 @@ func TestHandlerExportsMetrics(t *testing.T) {
 		t.Fatalf("status = %d, want %d", rec.Code, http.StatusOK)
 	}
 	body := rec.Body.String()
-	if !strings.Contains(body, "dexd_mikrotik_build_info") {
+	if !strings.Contains(body, "dexd_technitium_build_info") {
 		t.Fatalf("metrics body missing build_info: %s", body)
 	}
-	if !strings.Contains(body, "dexd_mikrotik_docker_events_total") {
+	if !strings.Contains(body, `provider="technitium"`) {
+		t.Fatalf("build_info provider label is not technitium: %s", body)
+	}
+	if !strings.Contains(body, "dexd_technitium_docker_events_total") {
 		t.Fatalf("metrics body missing docker_events_total: %s", body)
 	}
-	if !strings.Contains(body, "dexd_mikrotik_plan_desired_records") {
+	if !strings.Contains(body, "dexd_technitium_plan_desired_records") {
 		t.Fatalf("metrics body missing plan_desired_records: %s", body)
 	}
-	if !strings.Contains(body, "dexd_mikrotik_plan_desired_records{record_type=\"A\"}") ||
-		!strings.Contains(body, "dexd_mikrotik_plan_desired_records{record_type=\"CNAME\"}") ||
-		!strings.Contains(body, "dexd_mikrotik_plan_desired_records{record_type=\"TXT\"}") {
+	if !strings.Contains(body, "dexd_technitium_plan_desired_records{record_type=\"A\"}") ||
+		!strings.Contains(body, "dexd_technitium_plan_desired_records{record_type=\"CNAME\"}") ||
+		!strings.Contains(body, "dexd_technitium_plan_desired_records{record_type=\"TXT\"}") {
 		t.Fatalf("metrics body missing plan_desired_records by type: %s", body)
 	}
-	if !strings.Contains(body, "dexd_mikrotik_plan_desired_records{record_type=\"TXT\"} 2") {
+	if !strings.Contains(body, "dexd_technitium_plan_desired_records{record_type=\"TXT\"} 2") {
 		t.Fatalf("metrics body has an incorrect TXT ownership record count: %s", body)
 	}
-	if strings.Contains(body, "dexd_mikrotik_plan_current_records") {
+	if strings.Contains(body, "dexd_technitium_plan_current_records") {
 		t.Fatalf("metrics body unexpectedly exposes plan_current_records: %s", body)
+	}
+}
+
+func TestObserveProviderRequest_OperationLabel(t *testing.T) {
+	ObserveProviderRequest("list", http.StatusOK, 0, "")
+
+	rec := httptest.NewRecorder()
+	Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/metrics", nil))
+	body := rec.Body.String()
+	if !strings.Contains(body, `dexd_technitium_provider_requests_total{method="list",result="success",status_code="200"}`) {
+		t.Fatalf("metrics body missing operation-labelled request: %s", body)
+	}
+	if !strings.Contains(body, "Total number of Technitium API requests by operation") {
+		t.Fatalf("provider_requests_total help text not updated: %s", body)
 	}
 }
